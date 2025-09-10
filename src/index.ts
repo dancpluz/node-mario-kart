@@ -17,3 +17,29 @@ const characters: { [key in CharacterName]: Character } = {
   DonkeyKong: { speed: 3, handling: 4, power: 4 },
 };
 
+function rollDice() {
+  return Math.floor(Math.random() * 6) + 1;
+}
+
+function getRoadType(): RoadType {
+  const roadTypes: RoadType[] = ['Straight', 'Curve', 'Clash'];
+  const randomIndex = Math.floor(Math.random() * roadTypes.length);
+  return roadTypes[randomIndex] ?? 'Straight';
+}
+
+async function playRaceEngine(character1: Character, character2: Character) {
+
+}
+
+(async function main() {
+  const characterPlayer1: CharacterName = "Mario";
+  const characterPlayer2: CharacterName = "Luigi";
+
+  const player1 = characters[characterPlayer1];
+  const player2 = characters[characterPlayer2];
+
+  console.log(`🏁 Corrida entre ${characterPlayer1} e ${characterPlayer2} começando\n`);
+
+  await playRaceEngine(player1, player2);
+
+})();
