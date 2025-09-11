@@ -1,3 +1,15 @@
+// Helper for adding colors to the console output
+const colors = {
+  reset: "\x1b[0m",
+  bright: "\x1b[1m",
+  red: "\x1b[31m",
+  green: "\x1b[32m",
+  yellow: "\x1b[33m",
+  blue: "\x1b[34m",
+  magenta: "\x1b[35m",
+  cyan: "\x1b[36m",
+};
+
 interface Character {
   speed: number;
   handling: number;
@@ -17,7 +29,7 @@ const characters: { [key in CharacterName]: Character } = {
   DonkeyKong: { speed: 2, handling: 2, power: 5 },
 };
 
-function rollDice() {
+function rollDice(): number {
   return Math.floor(Math.random() * 6) + 1;
 }
 
@@ -27,64 +39,103 @@ function getRoadType(): RoadType {
   return roadTypes[randomIndex] ?? 'Straight';
 }
 
-function calculateScore(roadType: RoadType, character: Character) {
+function calculateScore(roadType: RoadType, character: Character): { score: number; dice: number } {
   const dice = rollDice();
+  let attribute;
 
   switch (roadType) {
     case 'Straight':
-      return dice + character.speed;
+      attribute = character.speed;
+      break;
     case 'Curve':
-      return dice + character.handling;
+      attribute = character.handling;
+      break;
     case 'Clash':
-      return dice + character.power;
+      attribute = character.power;
+      break;
   }
+  return { score: dice + attribute, dice };
 }
 
-function playRaceEngine(character1: Character, character2: Character) {
+function playRaceEngine(player1Name: CharacterName, player2Name: CharacterName) {
+  const character1 = characters[player1Name];
+  const character2 = characters[player2Name];
+
   let points1 = 0;
   let points2 = 0;
-
   let round = 1;
-  let roundsLeft = 5;
+  let totalRounds = 5;
 
-  while (roundsLeft > 0) {
-    console.log(`--- Round ${round} ---`);
+  while (round <= totalRounds) {
+    console.log(`\n${colors.magenta}--- ROUND ${round} ---${colors.reset}`);
     const roadType = getRoadType();
-  
-    console.log(`Road Type: ${roadType}`);
-    const score1 = calculateScore(roadType, character1);
-    const score2 = calculateScore(roadType, character2);
-    
-    if (score1 > score2) {
+
+    let roadEmoji = '';
+    switch (roadType) {
+      case 'Straight': roadEmoji = '🛣️'; break;
+      case 'Curve': roadEmoji = '↪️'; break;
+      case 'Clash': roadEmoji = '💥'; break;
+    }
+    console.log(`${roadEmoji} Road Type: ${colors.yellow}${roadType}${colors.reset}`);
+
+    const result1 = calculateScore(roadType, character1);
+    const result2 = calculateScore(roadType, character2);
+
+    console.log(`  ${colors.cyan}${player1Name}:${colors.reset} rolled 🎲 (${result1.dice}) + attribute = ${colors.bright}${result1.score}${colors.reset}`);
+    console.log(`  ${colors.cyan}${player2Name}:${colors.reset} rolled 🎲 (${result2.dice}) + attribute = ${colors.bright}${result2.score}${colors.reset}`);
+
+    if (result1.score > result2.score) {
+      console.log(`${colors.green} ✅ ${player1Name} won the round! +1 point.${colors.reset}`);
       points1++;
-      if (roadType === 'Clash' && points2 > 0) points2--
-    } else if (score2 > score1) {
+      if (roadType === 'Clash' && points2 > 0) {
+        console.log(`${colors.red} 💣 Oh no! ${player2Name} lost a point in the clash!${colors.reset}`);
+        points2--;
+      }
+    } else if (result2.score > result1.score) {
+      console.log(`${colors.green} ✅ ${player2Name} won the round! +1 point.${colors.reset}`);
       points2++;
-      if (roadType === 'Clash' && points1 > 0) points1--;
+      if (roadType === 'Clash' && points1 > 0) {
+        console.log(`${colors.red} 💣 Oh no! ${player1Name} lost a point in the clash!${colors.reset}`);
+        points1--;
+      }
+    } else {
+      console.log(`${colors.yellow} 🟰 It's a draw! No points awarded.${colors.reset}`);
     }
-    console.log(points1, points2)
-    roundsLeft--;
+
+    console.log(`\n-- SCOREBOARD --`);
+    console.log(`${colors.cyan}${player1Name}: ${points1} points${colors.reset}`);
+    console.log(`${colors.cyan}${player2Name}: ${points2} points${colors.reset}`);
+
+    // Handle tie-breaker
+    if (round === totalRounds && points1 === points2) {
+      console.log(`\n${colors.yellow}${colors.bright}TIE-BREAKER! One more round to decide the winner!${colors.reset}`);
+      totalRounds++;
+    }
     round++;
-    if (roundsLeft === 0 && points1 === points2) {
-      console.log("Empate! Rodada extra de desempate iniciada.");
-      roundsLeft++;
-    }
   }
 
-  console.log('--- Final Result ---');
-  console.log(`Player 1 Points: ${points1}`);
-  console.log(`Player 2 Points: ${points2}`);
+  console.log(`\n\n${colors.magenta}--- 🏆 FINAL RESULT 🏆 ---${colors.reset}`);
+  console.log(`${colors.cyan}${player1Name} finished with ${points1} points.${colors.reset}`);
+  console.log(`${colors.cyan}${player2Name} finished with ${points2} points.${colors.reset}`);
+
+  if (points1 > points2) {
+    console.log(`\n${colors.green}${colors.bright}🎉 CONGRATULATIONS ${player1Name}! You are the Grand Champion! 🎉${colors.reset}`);
+  } else if (points2 > points1) {
+    console.log(`\n${colors.green}${colors.bright}🎉 CONGRATULATIONS ${player2Name}! You are the Grand Champion! 🎉${colors.reset}`);
+  } else {
+    console.log(`\n${colors.yellow}${colors.bright}It's a perfect tie! Both are champions today!${colors.reset}`);
+  }
 }
 
 (function main() {
+  
+
   const characterPlayer1: CharacterName = "Mario";
   const characterPlayer2: CharacterName = "Luigi";
 
-  const player1 = characters[characterPlayer1];
-  const player2 = characters[characterPlayer2];
+  console.log(
+    `\n${colors.bright}🏁 Get Ready! The race between ${colors.red}${characterPlayer1}${colors.reset} and ${colors.green}${characterPlayer2}${colors.reset} is about to begin! 🏁\n${colors.reset}`
+  );
 
-  console.log(`🏁 Corrida entre ${characterPlayer1} e ${characterPlayer2} começando\n`);
-
-  playRaceEngine(player1, player2);
-
+  playRaceEngine(characterPlayer1, characterPlayer2);
 })();
