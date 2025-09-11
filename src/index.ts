@@ -1,4 +1,5 @@
-// Helper for adding colors to the console output
+import prompts from 'prompts';
+
 const colors = {
   reset: "\x1b[0m",
   bright: "\x1b[1m",
@@ -106,7 +107,6 @@ function playRaceEngine(player1Name: CharacterName, player2Name: CharacterName) 
     console.log(`${colors.cyan}${player1Name}: ${points1} points${colors.reset}`);
     console.log(`${colors.cyan}${player2Name}: ${points2} points${colors.reset}`);
 
-    // Handle tie-breaker
     if (round === totalRounds && points1 === points2) {
       console.log(`\n${colors.yellow}${colors.bright}TIE-BREAKER! One more round to decide the winner!${colors.reset}`);
       totalRounds++;
@@ -127,11 +127,44 @@ function playRaceEngine(player1Name: CharacterName, player2Name: CharacterName) 
   }
 }
 
-(function main() {
-  
+(async function main() {
+  console.log(`${colors.bright}Welcome to the Mario Kart Racing Game!${colors.reset}`);
 
-  const characterPlayer1: CharacterName = "Mario";
-  const characterPlayer2: CharacterName = "Luigi";
+  const choices: { title: string; value: CharacterName }[] = [
+    { title: '🍄 Mario', value: 'Mario' },
+    { title: '🍑 Peach', value: 'Peach' },
+    { title: '🦖 Yoshi', value: 'Yoshi' },
+    { title: '🐢 Bowser', value: 'Bowser' },
+    { title: '🍀 Luigi', value: 'Luigi' },
+    { title: '🐵 Donkey Kong', value: 'DonkeyKong' },
+  ];
+
+  const response1 = await prompts({
+    type: 'select',
+    name: 'character',
+    message: 'Select Player 1 Character:',
+    choices,
+  });
+
+  if (!response1.character) {
+    console.log(`${colors.red}No character selected. Exiting the game.${colors.reset}`);
+    return;
+  }
+
+  const response2 = await prompts({
+    type: 'select',
+    name: 'character',
+    message: 'Select Player 2 Character:',
+    choices,
+  });
+
+  if (!response2.character) {
+    console.log(`${colors.red}No character selected. Exiting the game.${colors.reset}`);
+    return;
+  }
+
+  const characterPlayer1: CharacterName = response1.character;
+  const characterPlayer2: CharacterName = response2.character;
 
   console.log(
     `\n${colors.bright}🏁 Get Ready! The race between ${colors.red}${characterPlayer1}${colors.reset} and ${colors.green}${characterPlayer2}${colors.reset} is about to begin! 🏁\n${colors.reset}`
