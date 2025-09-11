@@ -113,15 +113,15 @@ git clone https://github.com/dancpluz/node-mario-kart.git
 ```
 ```bash
 # 2. Navigate to the project directory
-$ cd node-mario-kart
+cd node-mario-kart
 ```
 ```bash
 # 3. Install the dependencies
-$ npm install
+npm install
 ```
 ```bash
 # 4. Start the game
-$ npm run start
+npm run start
 ```
 
 ## 🎮 Gameplay
